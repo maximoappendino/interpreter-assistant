@@ -1,0 +1,23 @@
+[whisper]
+# Model filename without path — must exist in ./models/
+# Options: base.en, large-v3-turbo (English only models end in .en)
+model = "base.en"
+
+# CPU threads for inference
+threads = 4
+
+# Audio step in ms. 0 = VAD mode (transcribes only when speech is detected)
+step_ms = 0
+
+# Audio window length in ms
+length_ms = 5000
+
+[vosk]
+# Model directory name — must exist in ./models/
+model = "vosk-model-small-es-0.42"
+
+# Microphone sample rate in Hz (Vosk requires 16000)
+sample_rate = 16000
+
+# Audio frames per callback — lower = more responsive, higher = less CPU
+block_size = 8000

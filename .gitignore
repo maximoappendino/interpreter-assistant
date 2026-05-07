@@ -1,0 +1,16 @@
+# Virtual environment
+venv/
+
+# Models — downloaded by setup.sh (too large for git)
+models/
+
+# whisper.cpp — cloned by build.sh
+whisper.cpp/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
