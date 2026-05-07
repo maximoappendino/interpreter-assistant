@@ -4,10 +4,12 @@
 import sys
 import os
 import argparse
+import tomllib
 import ctranslate2
 import sentencepiece as spm
+import glossary as gls
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR   = os.path.dirname(os.path.abspath(__file__))
 MODELS_DIR = os.path.join(BASE_DIR, "models")
 
 BLUE   = "\033[94m"
@@ -15,6 +17,11 @@ ORANGE = "\033[38;5;214m"
 WHITE  = "\033[97m"
 BOLD   = "\033[1m"
 RESET  = "\033[0m"
+
+
+def load_settings():
+    with open(os.path.join(BASE_DIR, "settings.toml"), "rb") as f:
+        return tomllib.load(f)
 
 
 def load_model(source_lang, target_lang):
@@ -49,7 +56,10 @@ def main():
 
     source_lang = args.source_lang
     target_lang = "es" if source_lang == "en" else "en"
-    orig_color = BLUE if source_lang == "en" else ORANGE
+    orig_color  = BLUE if source_lang == "en" else ORANGE
+
+    settings      = load_settings()
+    panel_pos     = settings.get("glossary", {}).get("panel_position", "top")
 
     print(f"--- Loading CTranslate2 ({source_lang} -> {target_lang}) ---", flush=True)
     translator, src_sp, tgt_sp = load_model(source_lang, target_lang)
@@ -67,8 +77,24 @@ def main():
                 translation = translate(text, translator, src_sp, tgt_sp)
             except Exception:
                 continue
-            print(f"\n{BOLD}{orig_color}{text}{RESET}")
-            print(f"{BOLD}{WHITE}{translation}{RESET}")
+
+            matches = gls.find_matches(text) or gls.find_matches(translation)
+
+            if matches:
+                panel        = gls.render_panel(matches)
+                hi_text      = gls.highlight(text,        orig_color)
+                hi_trans     = gls.highlight(translation, WHITE)
+
+                if panel_pos == "top":
+                    print(f"\n{panel}")
+                print(f"\n{BOLD}{orig_color}{hi_text}{RESET}")
+                print(f"{BOLD}{WHITE}{hi_trans}{RESET}")
+                if panel_pos == "bottom":
+                    print(f"\n{panel}")
+            else:
+                print(f"\n{BOLD}{orig_color}{text}{RESET}")
+                print(f"{BOLD}{WHITE}{translation}{RESET}")
+
             sys.stdout.flush()
     except KeyboardInterrupt:
         print("\nStopping...", file=sys.stderr)
