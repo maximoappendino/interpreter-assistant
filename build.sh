@@ -119,12 +119,9 @@ echo "Python environment ready."
 echo ""
 echo "=== Building whisper.cpp ($BACKEND) ==="
 
-WHISPER_VERSION="v1.8.4"
-
 if [ ! -f "$WHISPER_DIR/CMakeLists.txt" ]; then
-    echo "Cloning whisper.cpp $WHISPER_VERSION ..."
-    git clone --depth 1 --branch "$WHISPER_VERSION" \
-        https://github.com/ggml-org/whisper.cpp.git "$WHISPER_DIR"
+    echo "Initializing whisper.cpp submodule ..."
+    git -C "$SCRIPT_DIR" submodule update --init whisper.cpp
 fi
 
 # Always start with a clean build to avoid stale cmake cache
