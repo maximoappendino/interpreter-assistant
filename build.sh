@@ -51,15 +51,15 @@ echo "=== Installing system dependencies ==="
 install_apt() {
     sudo apt-get update -q
     sudo apt-get install -y build-essential cmake git python3 python3-pip python3-venv libsdl2-dev wget unzip
-    [ "$BACKEND" = "vulkan" ] && sudo apt-get install -y libvulkan-dev glslang-tools
+    if [ "$BACKEND" = "vulkan" ]; then sudo apt-get install -y libvulkan-dev glslang-tools; fi
 }
 install_dnf() {
     sudo dnf install -y gcc-c++ cmake make git python3 python3-pip SDL2-devel wget unzip
-    [ "$BACKEND" = "vulkan" ] && sudo dnf install -y vulkan-devel glslang
+    if [ "$BACKEND" = "vulkan" ]; then sudo dnf install -y vulkan-devel glslang; fi
 }
 install_pacman() {
     sudo pacman -Sy --noconfirm base-devel cmake git python python-pip sdl2 wget unzip
-    [ "$BACKEND" = "vulkan" ] && sudo pacman -S --noconfirm vulkan-devel glslang
+    if [ "$BACKEND" = "vulkan" ]; then sudo pacman -S --noconfirm vulkan-devel glslang; fi
 }
 
 case "$PKG_MANAGER" in
@@ -104,6 +104,8 @@ python3 -m venv "$SCRIPT_DIR/venv"
 
 echo "Installing Python packages (this may take a minute)..."
 "$SCRIPT_DIR/venv/bin/pip" install --upgrade pip -q
+# torch (CPU-only wheel, ~200 MB) is required by ct2-transformers-converter at conversion time
+"$SCRIPT_DIR/venv/bin/pip" install torch --index-url https://download.pytorch.org/whl/cpu -q
 "$SCRIPT_DIR/venv/bin/pip" install \
     ctranslate2      \
     sentencepiece    \

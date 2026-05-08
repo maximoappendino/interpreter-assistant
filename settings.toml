@@ -12,6 +12,11 @@ step_ms = 0
 # Audio window length in ms
 length_ms = 5000
 
+[glossary]
+# Where to show the term panel when a match is detected.
+# Options: top, bottom
+panel_position = "top"
+
 [vosk]
 # Model directory name — must exist in ./models/
 model = "vosk-model-small-es-0.42"
